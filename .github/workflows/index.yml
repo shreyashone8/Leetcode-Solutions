@@ -1,0 +1,30 @@
+name: Update index
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+concurrency: update-index
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          list() {
+            for d in [0-9]*/; do
+              d=${d%/}
+              ls "$d"/*."$1" >/dev/null 2>&1 && echo "- [$d](./$d)"
+            done
+            true
+          }
+          {
+            echo "# LeetCode Solutions"
+            echo; echo "## SQL"; list sql
+            echo; echo "## DSA (Python)"; list py
+          } > README.md
+      - run: |
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add README.md
+          git diff --cached --quiet || { git commit -m "Update index"; git pull --rebase; git push; }
